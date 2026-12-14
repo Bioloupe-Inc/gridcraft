@@ -174,8 +174,17 @@ pub fn save_bytes(wb: &Workbook, path: &str) -> Result<Vec<u8>> {
 /// Save As CSV/Text writes "the text and values as they are displayed in cells" with "all
 /// characters in each cell" (Microsoft Support, *Excel formatting and features that are not
 /// transferred to other file formats*): number formats applied, never column-width `#####`.
+///
+/// A General number is the exception: a cell shows at most 11 characters of it (`1.24412E+11`),
+/// and a file written that way loses digits for good. It is written whole, up to 15 significant
+/// digits, so a 12-digit part code read from a CSV saves back as it was read.
 fn csv(wb: &Workbook, sh: &Sheet, delimiter: u8) -> Vec<u8> {
-    gridcraft_xlsx::write_csv(sh, delimiter, |c| crate::display::value_text(wb, sh, c))
+    gridcraft_xlsx::write_csv(sh, delimiter, |c| match sh.value(c) {
+        gridcraft_core::Value::Number(n) if crate::display::number_format(wb.styles.get(sh.style_id(c)).num_fmt.as_str()).is_general() => {
+            gridcraft_core::number_to_text(n)
+        }
+        _ => crate::display::value_text(wb, sh, c),
+    })
 }
 
 fn esc(s: &str) -> String {

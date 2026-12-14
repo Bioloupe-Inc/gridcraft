@@ -89,8 +89,9 @@ pub fn cell_text(wb: &Workbook, sheet: &Sheet, c: CellRef) -> String {
     value_text(wb, sheet, c)
 }
 
-/// A cell's value with its number format applied, independent of column width: no `#####`
-/// and no General narrowing (Save As CSV/Text writes this). Formulas give their result.
+/// A cell's value with its number format applied, independent of column width: no `#####`,
+/// and General at the 11 characters a cell of standard width shows (Save As CSV/Text writes this,
+/// with General numbers whole). Formulas give their result.
 pub fn value_text(wb: &Workbook, sheet: &Sheet, c: CellRef) -> String {
     let style = wb.styles.get(sheet.style_id(c));
     let f = format(&sheet.value(c), style.num_fmt.as_str(), wb);
