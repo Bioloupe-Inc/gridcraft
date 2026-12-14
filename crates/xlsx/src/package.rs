@@ -45,8 +45,9 @@ impl<'a> Package<'a> {
         }
         let mut names = HashMap::new();
         for i in 0..zip.len() {
-            if let Some(n) = zip.name_for_index(i) {
-                names.entry(normalize(n)).or_insert(i);
+            // An entry whose name can't be read is left out, as one that isn't there.
+            if let Some(Ok(n)) = zip.name_for_index(i) {
+                names.entry(normalize(&n)).or_insert(i);
             }
         }
         Ok(Package { zip, names, total: 0 })
